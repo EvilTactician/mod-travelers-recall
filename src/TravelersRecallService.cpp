@@ -147,4 +147,37 @@ namespace TravelersRecall
 
         return "OK";
     }
+
+    bool IsGuildHouseEnabled()
+    {
+        return sConfigMgr->GetOption<bool>("TravelersRecall.GuildHouseEnabled", false);
+    }
+
+    // Where the player's guild house is, read from mod-guildhouse's guild_house table.
+    bool GetGuildHousePosition(Player* player, WorldLocation& location)
+    {
+        if (!IsGuildHouseEnabled() || !player->GetGuildId())
+        {
+            return false;
+        }
+
+        QueryResult result = CharacterDatabase.Query(
+            "SELECT map, positionX, positionY, positionZ, orientation FROM guild_house WHERE guild = {}",
+            player->GetGuildId());
+
+        if (!result)
+        {
+            return false;
+        }
+
+        Field* fields = result->Fetch();
+        location.WorldRelocate(
+            fields[0].Get<uint32>(),
+            fields[1].Get<float>(),
+            fields[2].Get<float>(),
+            fields[3].Get<float>(),
+            fields[4].Get<float>());
+
+        return true;
+    }
 }

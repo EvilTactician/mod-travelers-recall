@@ -6,16 +6,12 @@ Progressive fast-travel system for AzerothCore.
 
 ---
 
-## November 19, 2026 - Version 1.4.1 Released
+## December 11, 2026 - Version 1.5.0 Released
 
-63 new locations and fixes for several broken ones, after a full check of every location against AzerothCore's `game_tele` positions, AreaTable area IDs and flight master spawns.
-
-* Added 49 quest hubs from [Tntdruid's fork](https://github.com/Tntdruid/mod-travelers-recall/commit/b04b4ac93d836646088bf13941a63d3ac0eb0a58), including Hammerfall, Stonard, Grom'gol Base Camp, Theramore Isle and all of Horde Northrend
-* Added 14 flight points that had no location, such as The Bulwark, Shatter Point, The Argent Vanguard and Death's Rise
-* Fixed Warsong Hold and The Exodar, which teleported to the wrong place, and Wildhammer Stronghold, Thrallmar, Mirage Raceway and two wrong zone icons
+A **Guild House** location for servers running [mod-guildhouse](https://github.com/EvilTactician/mod-guildhouse). Guild members get it while their guild owns a guild house, and it teleports them there.
 
 > [!NOTE]
-> Apply the database updates after updating. Update the [client addon](https://github.com/EvilTactician/TravelersRecall) to version 1.3.1 so the new locations are grouped under their zone and region.
+> Apply the database update and set `TravelersRecall.GuildHouseEnabled = 1` to use it. The client addon needs no update: the location is listed under Other, and you can favourite it to keep it at the top.
 
 ---
 
@@ -53,6 +49,7 @@ Players unlock travel locations by discovering cities and important places acros
 * Level requirement support
 * Initial unlocked teleports
 * Teleport to a Friend, with its own configurable cooldown
+* Optional Guild House location for servers running mod-guildhouse (enable `TravelersRecall.GuildHouseEnabled` in the configuration)
 * Optional 3-second cast before teleporting, cancellable without starting the cooldown
 * GM Commands
 * Optional party bot teleport support (enable `TravelersRecall.TeleportPartyBots` in the configuration)
@@ -400,6 +397,14 @@ The cooldown is **24 hours (86400 seconds)** by default and is configured in the
 
 > This setting only affects Teleport to a Friend. Other locations keep their own cooldowns.
 
+## 3a. Guild House
+
+With `TravelersRecall.GuildHouseEnabled = 1` and [mod-guildhouse](https://github.com/EvilTactician/mod-guildhouse) installed, guild members get a **Guild House** location while their guild owns a guild house:
+
+* It is added when a member logs in, or when they first visit the guild house after their guild buys one.
+* It is removed at login once the guild no longer owns a guild house, for example after selling it or leaving the guild.
+* It teleports to the player's own guild house and follows the same `TravelersRecall.CanTeleport.*` settings, cast time and cooldowns as the other locations.
+
 ## 4. GM Commands
 
 The module provides GM commands for testing and manually unlocking locations.
@@ -500,6 +505,10 @@ To update the module, follow these instructions:
 ---
 
 ## 10. Change Log
+
+### 11/12/2026 - Version 1.5.0
+
+* Added an optional Guild House location for servers running mod-guildhouse, enabled with `TravelersRecall.GuildHouseEnabled`
 
 ### 19/11/2026 - Version 1.4.1
 
