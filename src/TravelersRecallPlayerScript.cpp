@@ -1,5 +1,6 @@
 #include "TravelersRecallPlayerScript.h"
 #include "TravelersRecallSpellScript.h"
+#include "TravelersRecallService.h"
 
 #include "Chat.h"
 #include "Config.h"
@@ -35,6 +36,7 @@ namespace
     std::unordered_map<uint32, std::vector<RecallLocation>> LocationsByArea;
     std::vector<RecallLocation> AllLocations;
     uint32 TeleportToFriendLocationId = 0;
+    uint32 GuildHouseLocationId = 0;
     bool LocationsLoaded = false;
 
     // Per-character unlock cache. Accessed from world-thread PlayerScript callbacks.
@@ -46,6 +48,7 @@ namespace
         LocationsByArea.clear();
         AllLocations.clear();
         TeleportToFriendLocationId = 0;
+        GuildHouseLocationId = 0;
 
         QueryResult result = WorldDatabase.Query(
             "SELECT id, area_id, name, faction, icon, required_level "
@@ -65,6 +68,11 @@ namespace
                 location.faction = fields[3].Get<uint8>();
                 location.icon = fields[4].Get<std::string>();
                 location.requiredLevel = fields[5].Get<uint32>();
+
+                if (location.areaId == TravelersRecall::GuildHouseAreaId)
+                {
+                    GuildHouseLocationId = location.id;
+                }
 
                 // The special Teleport to Friend row uses area_id = -1 and map_id = -1.
                 if (rawAreaId >= 0)
@@ -173,6 +181,55 @@ namespace
         }
 
         return ids;
+    }
+
+    // The guild house location is only available while the player's guild owns a guild house.
+    bool HasGuildHouse(Player *player)
+    {
+        WorldLocation location;
+        return TravelersRecall::GetGuildHousePosition(player, location);
+    }
+
+    // On login, give the guild house location to members of a guild that owns one,
+    // and take it away from players whose guild no longer does.
+    void SyncGuildHouseUnlock(Player *player)
+    {
+        EnsureLocationCacheLoaded();
+
+        if (GuildHouseLocationId == 0)
+        {
+            return;
+        }
+
+        bool unlocked = IsUnlocked(player, GuildHouseLocationId);
+
+        if (HasGuildHouse(player))
+        {
+            if (unlocked)
+            {
+                return;
+            }
+
+            InsertUnlock(player, GuildHouseLocationId, true);
+            for (RecallLocation const &location : AllLocations)
+            {
+                if (location.id == GuildHouseLocationId)
+                {
+                    ChatHandler(player->GetSession()).PSendSysMessage("New location unlocked: {}", location.name);
+                    TravelersRecall::SendUnlockMessage(player, location.id, location.name, location.icon);
+                    break;
+                }
+            }
+        }
+        else if (unlocked)
+        {
+            uint32 guid = player->GetGUID().GetCounter();
+            UnlocksByCharacter[guid].erase(GuildHouseLocationId);
+            CharacterDatabase.Execute(
+                "DELETE FROM custom_travelers_recall_unlocks WHERE guid = {} AND location_id = {}",
+                guid, GuildHouseLocationId);
+            TravelersRecall::SendRemoveMessage(player, GuildHouseLocationId);
+        }
     }
 }
 
@@ -343,6 +400,11 @@ void TravelersRecallPlayerScript::OnPlayerUpdateArea(Player *player, uint32 oldA
             continue;
         }
 
+        if (location->id == GuildHouseLocationId && !HasGuildHouse(player))
+        {
+            continue;
+        }
+
         InsertUnlock(player, location->id);
 
         ChatHandler(player->GetSession()).PSendSysMessage("New location unlocked: {}", location->name);
@@ -398,6 +460,7 @@ void TravelersRecallPlayerScript::OnPlayerLogin(Player *player)
 {
     EnsureCharacterUnlockCacheLoaded(player);
     TravelersRecall::AddTeleportToFriend(player);
+    SyncGuildHouseUnlock(player);
 
     if (sConfigMgr->GetOption<bool>("TravelersRecall.WelcomeMessage", false))
     {
@@ -427,7 +490,7 @@ void TravelersRecallPlayerScript::OnPlayerFirstLogin(Player *player)
 
     for (RecallLocation const &location : AllLocations)
     {
-        if (location.areaId == 0)
+        if (location.areaId == 0 || location.id == GuildHouseLocationId)
         {
             continue;
         }

@@ -271,6 +271,18 @@ bool TravelersRecallCommandScript::TeleportToLocation(Player *player, ChatHandle
     float z = fields[4].Get<float>();
     float o = fields[5].Get<float>();
     std::string locationName = fields[6].Get<std::string>();
+    // The guild house location goes to the player's own guild house.
+    if (areaId == static_cast<int32>(TravelersRecall::GuildHouseAreaId))
+    {
+        WorldLocation guildHouse;
+        if (!TravelersRecall::GetGuildHousePosition(player, guildHouse))
+        {
+            handler->SendSysMessage("Traveler's Recall: your guild does not own a guild house.");
+            return true;
+        }
+        mapId = static_cast<int32>(guildHouse.GetMapId());
+        guildHouse.GetPosition(x, y, z, o);
+    }
 
     if (cooldown == 0 && sConfigMgr->GetOption<bool>("TravelersRecall.UseDefaultCooldown", false))
     {

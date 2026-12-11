@@ -97,6 +97,18 @@ TravelersRecall.UseRequiredLevel = 0
 TravelersRecall.TeleportToFriendEnabled = 1
 
 #
+#   Guild House
+#       Description: Adds a Guild House location that teleports guild members to their guild house.
+#       Default:        0 (disabled)
+#                       1 (enabled)
+#
+#       Note: Needs mod-guildhouse. Players get the location while their guild owns a guild house
+#             and lose it when it doesn't.
+#
+
+TravelersRecall.GuildHouseEnabled = 0
+
+#
 #   Teleport Party Bots
 #       Description: Teleports Playerbots party members when the player uses Traveler's Recall.
 #       Default:        1 (enabled)
