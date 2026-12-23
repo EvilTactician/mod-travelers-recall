@@ -109,6 +109,16 @@ TravelersRecall.TeleportToFriendEnabled = 1
 TravelersRecall.GuildHouseEnabled = 0
 
 #
+#   Guild House Cooldown
+#       Description: Cooldown in seconds for the Guild House location. It is independent of the
+#                    default cooldown above and of the cooldown column in the database.
+#       Default:        0  (no cooldown)
+#                       Any other value is the cooldown in seconds, e.g. 3600 (1 hour)
+#
+
+TravelersRecall.GuildHouseCooldown = 0
+
+#
 #   Teleport Party Bots
 #       Description: Teleports Playerbots party members when the player uses Traveler's Recall.
 #       Default:        1 (enabled)
