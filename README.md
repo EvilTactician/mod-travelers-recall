@@ -6,12 +6,12 @@ Progressive fast-travel system for AzerothCore.
 
 ---
 
-## December 11, 2026 - Version 1.5.0 Released
+## December 23, 2026 - Version 1.6.0 Released
 
-A **Guild House** location for servers running [mod-guildhouse](https://github.com/EvilTactician/mod-guildhouse). Guild members get it while their guild owns a guild house, and it teleports them there.
+The **Guild House** location has its own cooldown, `TravelersRecall.GuildHouseCooldown`. It defaults to `0` (no cooldown) and no longer follows the default cooldown.
 
 > [!NOTE]
-> Apply the database update and set `TravelersRecall.GuildHouseEnabled = 1` to use it. The client addon needs no update: the location is listed under Other, and you can favourite it to keep it at the top.
+> Version 1.4.0 of the [client addon](https://github.com/EvilTactician/TravelersRecall) lists the Guild House at the top next to Teleport to Friend, with your guild's tabard as its icon.
 
 ---
 
@@ -49,7 +49,7 @@ Players unlock travel locations by discovering cities and important places acros
 * Level requirement support
 * Initial unlocked teleports
 * Teleport to a Friend, with its own configurable cooldown
-* Optional Guild House location for servers running mod-guildhouse (enable `TravelersRecall.GuildHouseEnabled` in the configuration)
+* Optional Guild House location for servers running mod-guildhouse, with its own configurable cooldown (enable `TravelersRecall.GuildHouseEnabled` in the configuration)
 * Optional 3-second cast before teleporting, cancellable without starting the cooldown
 * GM Commands
 * Optional party bot teleport support (enable `TravelersRecall.TeleportPartyBots` in the configuration)
@@ -403,7 +403,14 @@ With `TravelersRecall.GuildHouseEnabled = 1` and [mod-guildhouse](https://github
 
 * It is added when a member logs in, or when they first visit the guild house after their guild buys one.
 * It is removed at login once the guild no longer owns a guild house, for example after selling it or leaving the guild.
-* It teleports to the player's own guild house and follows the same `TravelersRecall.CanTeleport.*` settings, cast time and cooldowns as the other locations.
+* It teleports to the player's own guild house and follows the same `TravelersRecall.CanTeleport.*` settings and cast time as the other locations.
+
+The Guild House has **no cooldown** by default. To give it one, set `TravelersRecall.GuildHouseCooldown` in the configuration file:
+
+* `0` (default): No cooldown.
+* Greater than `0`: Cooldown in seconds, for example `3600` for one hour.
+
+> The Guild House ignores `TravelersRecall.DefaultCooldown` and the `cooldown` column in the database.
 
 ## 4. GM Commands
 
@@ -505,6 +512,10 @@ To update the module, follow these instructions:
 ---
 
 ## 10. Change Log
+
+### 23/12/2026 - Version 1.6.0
+
+* The Guild House has its own cooldown, `TravelersRecall.GuildHouseCooldown`, which defaults to no cooldown and ignores the default cooldown (see section 3a)
 
 ### 11/12/2026 - Version 1.5.0
 

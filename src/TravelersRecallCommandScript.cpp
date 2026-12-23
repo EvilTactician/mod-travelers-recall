@@ -289,6 +289,12 @@ bool TravelersRecallCommandScript::TeleportToLocation(Player *player, ChatHandle
         cooldown = sConfigMgr->GetOption<uint32>("TravelersRecall.DefaultCooldown", 0);
     }
 
+    // The guild house only uses its own cooldown setting, 0 (default) means no cooldown.
+    if (areaId == static_cast<int32>(TravelersRecall::GuildHouseAreaId))
+    {
+        cooldown = sConfigMgr->GetOption<uint32>("TravelersRecall.GuildHouseCooldown", 0);
+    }
+
     if (cooldown > 0)
     {
         uint32 remaining = TravelersRecall::GetCooldownRemaining(player, locationId);
