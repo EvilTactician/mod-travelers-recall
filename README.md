@@ -6,12 +6,12 @@ Progressive fast-travel system for AzerothCore.
 
 ---
 
-## December 23, 2026 - Version 1.6.0 Released
+## December 29, 2026 - Version 1.6.1 Released
 
-The **Guild House** location has its own cooldown, `TravelersRecall.GuildHouseCooldown`. It defaults to `0` (no cooldown) and no longer follows the default cooldown.
+**Thorium Point**, **The Argent Stand** and **Emerald Sanctuary** are now neutral, so both factions can unlock them.
 
 > [!NOTE]
-> Version 1.4.0 of the [client addon](https://github.com/EvilTactician/TravelersRecall) lists the Guild House at the top next to Teleport to Friend, with your guild's tabard as its icon.
+> Apply the database update. Characters unlock these locations the next time they visit them.
 
 ---
 
@@ -512,6 +512,10 @@ To update the module, follow these instructions:
 ---
 
 ## 10. Change Log
+
+### 29/12/2026 - Version 1.6.1
+
+* Thorium Point and The Argent Stand were Alliance only and Emerald Sanctuary was Horde only; all three are now neutral
 
 ### 23/12/2026 - Version 1.6.0
 
